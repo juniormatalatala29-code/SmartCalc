@@ -6,6 +6,8 @@ package.name = smartcalc
 
 package.domain = org.smartcalc
 
+android.accept_sdk_license = True
+
 source.dir = .
 
 source.include_exts = py,png,jpg,kv
