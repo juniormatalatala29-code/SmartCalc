@@ -1,4 +1,4 @@
-name: Build APK Optimisé
+*name: Build APK
 
 on:
   workflow_dispatch:
@@ -8,40 +8,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Cache Buildozer
-        uses: actions/cache@v4
-        with:
-          path: |
-            .buildozer
-            ~/.buildozer
-            ~/.cache/pip
-            ~/.android
-          key: build-${{ runner.os }}-${{ hashFiles('**/*.spec') }}
+      - uses: actions/checkout@v4
 
       - name: Install dependencies
         run: |
           sudo apt update
-          sudo apt install -y python3 python3-pip git zip unzip openjdk-17-jdk build-essential ccache
+          sudo apt install -y python3 python3-pip git zip unzip openjdk-17-jdk build-essential
 
-      - name: Install Python tools
+      - name: Install Buildozer
         run: |
-          pip install --upgrade pip wheel setuptools
+          pip install --upgrade pip
           pip install buildozer cython
-
-      - name: Accept Android licenses
-        run: |
-          mkdir -p ~/.android
-          yes | sdkmanager --licenses || true
 
       - name: Build APK
         run: |
           buildozer -v android debug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: SmartCalc-APK
-          path: bin/*.apk
+        env:
+          ANDROIDSDK: $HOME/.buildozer/android/platform/android-sdk
+          ANDROIDNDK: $HOME/.buildozer/android/platform/android-ndk-r28c
